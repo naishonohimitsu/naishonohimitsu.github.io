@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>内緒の秘密基地</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +32,14 @@
   .msg{margin-top:12px;font-size:15px;min-height:1.4em}
   .msg.ok{color:var(--blue)}
   .list{list-style:none;margin:0;padding:0}
+  .col-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:4px}
+  .col-back{background:none;border:0;padding:0 0 8px;font:inherit;font-size:14px;opacity:.6;cursor:pointer}
+  .col h3{margin:2px 0 12px;font-size:20px;font-weight:normal}
+  .col-meta{margin:0;font-size:12px;opacity:.55}
+  .col p{font-size:15px;line-height:1.9;margin:0 0 1em}
+  .col-secret{margin-top:18px;padding:12px 14px;border:2px dashed #bbb;border-radius:14px}
+  .col-secret .col-secret-h{margin:0 0 6px;text-align:center;font-size:14px;opacity:.7}
+  .col-secret p{margin:0}
   .list li{border-bottom:1.5px dashed #bbb;padding:10px 2px;display:flex;justify-content:space-between;gap:10px;font-size:16px}
   .list li span{opacity:.55;font-size:13px;white-space:nowrap}
   .note{margin-top:14px;font-size:12px;opacity:.55;line-height:1.6}
@@ -62,19 +69,6 @@
   .rec-item.locked .disc img,.rec-item.locked .disc .blank{filter:brightness(0);background:#111}
   .rec-item.locked .disc{background:#111}
   @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-  /* ホームページへ戻るメニュー（BGMボタンと同じ手描き風） */
-  #menuBtn{position:fixed;left:14px;top:14px;z-index:22;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-  #menuBtn span{width:16px;height:2px;background:var(--ink);border-radius:1px}
-  #menuOverlay{position:fixed;inset:0;z-index:30;background:rgba(17,17,17,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-  #menu{position:fixed;top:0;left:0;bottom:0;z-index:31;width:min(270px,80vw);background:#fff;border-right:2.5px solid var(--ink);padding:18px 14px;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility .3s}
-  .menu-open #menuOverlay{opacity:1;visibility:visible}
-  .menu-open #menu{transform:none;visibility:visible}
-  #menu .head{display:flex;justify-content:space-between;align-items:center;padding:0 6px 14px;font-size:18px}
-  #menu .close{position:static}
-  #menu nav a{display:block;padding:11px 14px;margin-bottom:4px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:17px}
-  #menu nav a:hover{background:rgba(47,111,219,.08)}
-  #menu nav a[aria-current]{color:var(--blue);background:rgba(47,111,219,.12)}
-  :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 </style>
 <script type="importmap">
 { "imports": {
@@ -84,18 +78,6 @@
 </script>
 </head>
 <body>
-<button id="menuBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
-<div id="menuOverlay"></div>
-<aside id="menu" aria-label="メニュー">
-  <div class="head">メニュー<button class="close" id="menuClose" aria-label="メニューを閉じる">×</button></div>
-  <nav>
-    <a href="../#home">ホーム</a>
-    <a href="../#portfolio">ポートフォリオ</a>
-    <a href="../#request">ご依頼について</a>
-    <a href="../#news">お知らせ</a>
-    <a href="./" aria-current="page">内緒の秘密基地</a>
-  </nav>
-</aside>
 <canvas id="c"></canvas>
 <div id="title">内緒の秘密基地</div>
 <div id="hint">光っているものをタップしてみてね</div>
@@ -509,8 +491,34 @@ const PANELS = {
   gacha: ()=>`<h2><span class="num">✦</span>ひみつガチャ</h2><p class="sub">ただいま準備中…</p>
     <p style="line-height:1.8;margin:0">ほら穴の奥で、なにかを作っているみたい。<br>完成まで、もうしばらくお待ちください。</p>`,
   board: ()=>`<h2><span class="num">✦</span>ないしょのけいじばん</h2><p class="sub">ここだけの内緒のコラムを掲載</p>
-    <ul class="list"><li>第1回　？？？<span>準備中</span></li><li>第2回　？？？<span>準備中</span></li></ul>`
+    <div id="boardBody">${boardList()}</div>`
 };
+
+// ないしょのけいじばん：コラム（新しいものを上に足す）
+const COLUMNS = [
+  { no:1, title:'秘密基地について', date:'2026.11.27', body:[
+    '幼い頃は「秘密基地」というものが大好きでした。公園だったり、公民館の中庭の誰にも見つからないところに部屋やら家具やらに見立てたがらくたを寄せ集めて、なにかとんでもない作戦を実行しているような気でいました。',
+    '「内緒の秘密基地」がオープンします。あの頃想い描いていたような、隠し事を持ち寄って誰にも見つからずにただ平穏と日々をやり過ごせるような、そんな場所になればと思います。この「ないしょのけいじばん」では、そんな内緒の秘密の「内緒の秘密」（やかましい）をこっそりひっそりと綴っていければと思います。不定期更新にはなりますが、ここだけの話をたくさんできればと思うので、気が向いたら覗いてみてくれるとうれしいです。',
+    'この文章はボーマスへの行き道のバスで書いています。初めての即売会で不安もたくさんありますが、とても楽しみです。是非皆さんお時間ありましたら遊びに来てくれると嬉しいです。'
+  ], secret:'最近まで好きな食べ物にラーメンとかステーキとかを挙げることが子供らしいかもしれないということを客観視できておらず、突然変異のごとく自我が芽生えて恥ずかしくなったので、今の僕の好きな食べ物は「紅しょうが」となっております。薬味て。' }
+];
+function boardList(){
+  return `<ul class="list col-list">${COLUMNS.map(c=>`<li><button type="button" class="col-link" data-no="${c.no}">第${c.no}回　${c.title}</button><span>${c.date}</span></li>`).join('')}</ul>`;
+}
+function boardArticle(c){
+  return `<button type="button" class="col-back">← 一覧へ</button>
+    <article class="col"><p class="col-meta">第${c.no}回　${c.date}</p><h3>${c.title}</h3>
+    ${c.body.map(t=>`<p>${t}</p>`).join('')}
+    ${c.secret?`<div class="col-secret"><p class="col-secret-h">↓内緒の秘密↓</p><p>${c.secret}</p></div>`:''}</article>`;
+}
+function bindBoard(){
+  const box=card.querySelector('#boardBody'); if(!box) return;
+  box.onclick = e=>{
+    const a=e.target.closest('.col-link'); const b=e.target.closest('.col-back');
+    if(a){ const c=COLUMNS.find(x=>x.no===+a.dataset.no); box.innerHTML=boardArticle(c); card.scrollTop=0; }
+    else if(b){ box.innerHTML=boardList(); card.scrollTop=0; }
+  };
+}
 function discHTML(r, cls=''){ return `<div class="disc ${cls}">${r && r.img ? `<img src="${r.img}" alt="">` : '<div class="blank"></div>'}</div>`; }
 function recordPanel(){
   const cur = RECORDS.find(r=>r.id===nowRecord) || RECORDS[0];
@@ -547,6 +555,7 @@ function openSpot(id){
   document.getElementById('hint').style.opacity=0;
   card.querySelector('.close').onclick = closeSheet;
   if(id==='juke') bindRecordPanel();
+  if(id==='board') bindBoard();
   const pw=card.querySelector('#pw');
   if(pw) pw.onsubmit = async ev=>{ ev.preventDefault();
     const v=card.querySelector('#pwIn').value.trim(); const m=card.querySelector('#pwMsg'); if(!v) return;
@@ -689,21 +698,6 @@ Promise.race([document.fonts.load('62px Yomogi', '合言葉は？内緒の秘密
   document.getElementById('loading').classList.add('hide');
   tick();
 });
-</script>
-<script>
-// ホームページへ戻るメニュー
-(function(){
-  var btn = document.getElementById('menuBtn');
-  function setMenu(open){
-    document.body.classList.toggle('menu-open', open);
-    btn.setAttribute('aria-expanded', open);
-    if(open) document.getElementById('menuClose').focus(); else if(document.activeElement && document.activeElement.closest('#menu')) btn.focus();
-  }
-  btn.addEventListener('click', function(){ setMenu(true); });
-  document.getElementById('menuClose').addEventListener('click', function(){ setMenu(false); });
-  document.getElementById('menuOverlay').addEventListener('click', function(){ setMenu(false); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false); });
-})();
 </script>
 </body>
 </html>
